@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<link rel="shortcut icon" href="icon.png" type="image/x-icon">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>File Publisher</title>
+
+<style>
+/* ESTILOS GENERALES (MANTENIENDO TAHOMA Y TONOS RETRO) */
+body {
+  margin: 0;
+  font-family: Tahoma, Verdana, sans-serif;
+  background: #e6e6e6;
+  color: #222;
+  min-height: 100vh;
+}
+
+/* INTERFAZ DE LOGIN / REGISTRO */
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: linear-gradient(135deg, #dcdcdc, #bfbfbf);
+}
+
+.login-box {
+  width: 380px;
+  background: #f5f5f5;
+  border: 1px solid #888;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.25);
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.login-box h2 {
+  text-align: center;
+  margin-bottom: 15px;
+  font-size: 18px;
+}
+
+.login-box label {
+  font-size: 12px;
+  display: block;
+}
+
+.login-box input {
+  width: 100%;
+  padding: 8px;
+  margin: 5px 0 12px;
+  border: 1px solid #999;
+  box-sizing: border-box;
+}
+
+.login-box button {
+  width: 100%;
+  padding: 10px;
+  background: linear-gradient(#fff, #d9d9d9);
+  border: 1px solid #777;
+  cursor: pointer;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.login-box button:hover {
+  background: linear-gradient(#fff, #cfcfcf);
+}
+
+.login-box .msg {
+  margin-top: 10px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.switch-form-link {
+  font-size: 11px;
+  color: blue;
+  text-decoration: underline;
+  text-align: center;
+  display: block;
+  margin-top: 15px;
+  cursor: pointer;
+}
+
+/* INTERFAZ DEL SISTEMA PRINCIPAL */
+.app-container {
+  display: none;
+}
+
+/* TOPBAR */
+.topbar {
+  background: linear-gradient(#f5f5f5, #cfcfcf);
+  border-bottom: 2px solid #9a9a9a;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.missa-icon {
+  width: 28px;
+  height: 28px;
+  background: url("Missa.gif") center center no-repeat;
+  background-size: contain;
+  border: 1px solid #888;
+  background-color: #fff;
+}
+
+.topbar-title {
+  font-weight: bold;
+  font-size: 14px;
+}
+
+/* MARQUEE */
+marquee {
+  background: #d0d0d0;
+  color: #333;
+  padding: 5px;
+  border-bottom: 1px solid #999;
+  font-size: 12px;
+}
+
+/* LAYOUT */
+table {
+  width: 95%;
+  margin: 20px auto;
+  border-collapse: collapse;
+  background: #f9f9f9;
+  border: 1px solid #aaa;
+}
+
+td {
+  border: 1px solid #bbb;
+  vertical-align: top;
+  padding: 12px;
+}
+
+.sidebar {
+  width: 25%;
+  background: #dedede;
+}
+
+/* BOTONES NAV */
+.navbtn {
+  display: block;
+  background: linear-gradient(#ffffff, #d9d9d9);
+  border: 1px solid #888;
+  padding: 6px;
+  margin: 5px 0;
+  text-align: center;
+  cursor: pointer;
+}
+
+.navbtn:hover {
+  background: #fefefe;
+}
+
+.content {
+  width: 75%;
+  background: #ffffff;
+}
+
+.box {
+  border: 1px solid #aaa;
+  background: #f2f2f2;
+  padding: 8px;
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+.explorer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.grid-explorer {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.item-box {
+  border: 1px solid #ccc;
+  background: #fcfcfc;
+  padding: 10px;
+  text-align: center;
+  cursor: pointer;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.item-box:hover {
+  background: #f0f4f9;
+  border-color: #1f6fcb;
+}
+
+.item-icon {
+  font-size: 32px;
+  margin-bottom: 6px;
+}
+
+.item-name {
+  font-size: 12px;
+  font-weight: bold;
+  word-break: break-all;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.item-size {
+  font-size: 10px;
+  color: #666;
+  margin-top: 4px;
+}
+
+.upload-area {
+  border: 2px dashed #999;
+  padding: 10px;
+  margin-bottom: 10px;
+  background: #fafafa;
+}
+
+.folder-creation-area {
+  margin-bottom: 10px;
+  padding: 8px;
+  background: #eaeaea;
+  border: 1px solid #ccc;
+}
+
+/* UI DE DESCARGA DEDICADA */
+.portal-download-container {
+  border: 1px solid #999;
+  background: #f1f1f1;
+  padding: 25px;
+  margin: 15px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-shadow: inset 0 0 5px rgba(0,0,0,0.05);
+}
+
+.portal-file-icon {
+  font-size: 40px;
+  margin-bottom: 10px;
+}
+
+.portal-file-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: #111;
+  margin-bottom: 5px;
+  word-break: break-all;
+}
+
+.portal-file-details {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.portal-huge-download-btn {
+  display: inline-block;
+  background: linear-gradient(#4a90e2, #1f6fcb);
+  color: #ffffff !important;
+  border: 2px solid #144b87;
+  padding: 15px 40px;
+  font-size: 16px;
+  font-weight: bold;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  margin-bottom: 15px;
+  width: 220px;
+}
+
+.portal-huge-download-btn:hover {
+  background: linear-gradient(#5da5f5, #267ee7);
+}
+
+.portal-share-box {
+  width: 100%;
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px dashed #999;
+  font-size: 11px;
+}
+
+.view {
+  display: none;
+}
+
+.active {
+  display: block;
+}
+
+.footer {
+  text-align: center;
+  font-size: 11px;
+  color: #555;
+  margin: 20px;
+}
+</style>
+</head>
+<body>
+
+<div id="loginInterface" class="login-container">
+  
+  <form id="loginForm" class="login-box" action="#" onsubmit="loginUser(event)">
+    <h2>Acceso del Sistema</h2>
+
+    <label for="login_email">Email</label>
+    <input type="email" id="login_email" name="username" autocomplete="username" placeholder="correo@demo.com" required>
+
+    <label for="login_pass">Contraseña</label>
+    <input type="password" id="login_pass" name="password" autocomplete="current-password" placeholder="••••••••" required>
+
+    <button type="submit">Entrar</button>
+
+    <div class="msg" id="login_msg"></div>
+    <span class="switch-form-link" onclick="toggleForm('register')">¿No tienes cuenta? Regístrate aquí</span>
+  </form>
+
+  <form id="registerForm" class="login-box" style="display:none;" action="#" onsubmit="registerUser(event)">
+    <h2>Registro de Cuenta</h2>
+
+    <label for="reg_email">Email (Único)</label>
+    <input type="email" id="reg_email" name="username" autocomplete="username" placeholder="correo@demo.com" required>
+
+    <label for="reg_pass">Contraseña</label>
+    <input type="password" id="reg_pass" name="password" autocomplete="new-password" placeholder="••••••••" required>
+
+    <button type="submit">Crear Cuenta</button>
+
+    <div class="msg" id="reg_msg"></div>
+    <span class="switch-form-link" onclick="toggleForm('login')">¿Ya tienes cuenta? Inicia Sesión</span>
+  </form>
+
+</div>
+
+<div id="appInterface" class="app-container">
+  <div class="topbar">
+    <div class="missa-icon"></div>
+    <div class="topbar-title" onclick="goHome()" style="cursor:pointer;">File Publisher Interface System</div>
+  </div>
+
+  <marquee>
+    Sistema de archivos con navegación optimizada y gestor de carpetas integrado.
+  </marquee>
+
+  <table>
+  <tr>
+    <td class="sidebar">
+      <div class="navbtn" onclick="goHome()">Home</div>
+      <div class="navbtn" onclick="showView('downloads')">Files & Folders</div>
+      <div class="navbtn" onclick="clearFiles()">Clear Storage</div>
+      <div class="navbtn" style="background: linear-gradient(#ffcccc, #ff9999); border-color: #cc6666;" onclick="logout()">Cerrar Sesión</div>
+
+      <div class="box">
+        <b>Usuario:</b> <span id="userDisplay">...</span><br>
+        <b>Status:</b> Online<br>
+        Storage: Isolated Browser DB
+      </div>
+    </td>
+
+    <td class="content">
+      <div id="home" class="view active">
+        <h2>Home</h2>
+        <div class="box">
+          Bienvenido al sistema de publicación y almacenamiento de archivos.<br><br>
+          Ve a la sección de <b>Files & Folders</b> en el menú lateral para subir tus documentos y organizarlos en carpetas personalizadas.
+        </div>
+      </div>
+
+      <div id="downloads" class="view">
+        <div class="explorer-header">
+          <h2 id="explorerTitle" style="margin:0;">Files & Folders</h2>
+          <button id="backFolderBtn" class="navbtn" style="display:none; margin:0; padding:4px 10px;" onclick="navigateUpFolder()">⬅ Volver Atrás</button>
+        </div>
+
+        <div class="folder-creation-area">
+          <input type="text" id="folderNameInput" placeholder="Nombre de nueva carpeta..." style="padding:5px; width:200px;">
+          <button onclick="createFolder()" style="padding:5px; font-weight:bold; cursor:pointer;">Crear Carpeta</button>
+        </div>
+
+        <div class="upload-area">
+          <input type="file" id="fileInput">
+          <button onclick="uploadFile()" style="padding:4px 10px; cursor:pointer; font-weight:bold;">Subir Archivo Aquí</button>
+        </div>
+
+        <div id="linkBox" class="box" style="display:none; background:#e2f0d9; border-color:#70ad47;">
+          <b>¡Enlace de descarga generado con éxito!</b><br>
+          Comparte este link con cualquiera:<br>
+          <input type="text" id="generatedLink" readonly style="width:75%; margin-top:4px; padding: 3px;">
+          <button onclick="copyLink()">Copiar Link</button>
+        </div>
+
+        <div class="grid-explorer" id="explorerGrid"></div>
+      </div>
+
+      <div id="filePage" class="view">
+        <h2>File Download Portal</h2>
+        
+        <div class="portal-download-container">
+          <div class="portal-file-icon">💾</div>
+          <div id="portalName" class="portal-file-title">nombre_del_archivo.zip</div>
+          <div id="portalSize" class="portal-file-details">Size: 0 KB | Type: unknown</div>
+          
+          <a href="#" id="portalBtn" class="portal-huge-download-btn">DOWNLOAD</a>
+          
+          <div class="portal-share-box">
+            <strong>Link de descarga directa:</strong><br>
+            <input type="text" id="portalShareUrl" readonly style="width:60%; text-align:center; margin-top:5px; padding:2px; font-size:11px;">
+          </div>
+        </div>
+        
+        <div class="box">
+          Estás descargando un archivo seguro alojado a través de la infraestructura independiente de File Publisher.
+        </div>
+      </div>
+    </td>
+  </tr>
+  </table>
+
+  <div class="footer">
+    © File Publishing System
+  </div>
+</div>
+
+<script>
+// Base de datos local simulada
+var users = JSON.parse(localStorage.getItem("users") || "[]");
+var files = JSON.parse(localStorage.getItem("files_db") || "[]");
+var folders = JSON.parse(localStorage.getItem("folders_db") || "[]");
+var currentUser = localStorage.getItem("currentUser") || null;
+
+// Variable de navegación interna de carpetas ("root" o el ID de la carpeta actual)
+var currentFolderId = "root";
+
+// Inicializar cuenta admin por defecto adaptada al sufijo requerido
+if (users.length === 0) {
+  users.push({ id: "user_admin", email: "admin@demo.com@Files!", password: "1234" });
+  localStorage.setItem("users", JSON.stringify(users));
+}
+
+function saveToStorage() {
+  localStorage.setItem("files_db", JSON.stringify(files));
+  localStorage.setItem("folders_db", JSON.stringify(folders));
+}
+
+function makeId(prefix) {
+  return prefix + "_" + Math.random().toString(36).substr(2, 9);
+}
+
+window.onload = function() {
+  var urlParams = new URLSearchParams(window.location.search);
+  var fileId = urlParams.get('file');
+  
+  if (fileId) {
+    document.getElementById("loginInterface").style.display = "none";
+    document.getElementById("appInterface").style.display = "block";
+    showFilePage(fileId);
+  } else if (currentUser) {
+    enterApp(currentUser);
+  }
+}
+
+function toggleForm(type) {
+  document.getElementById("login_msg").innerText = "";
+  document.getElementById("reg_msg").innerText = "";
+  if (type === 'register') {
+    document.getElementById("loginForm").style.display = "none";
+    document.getElementById("registerForm").style.display = "block";
+  } else {
+    document.getElementById("loginForm").style.display = "block";
+    document.getElementById("registerForm").style.display = "none";
+  }
+}
+
+function registerUser(event) {
+  event.preventDefault();
+  let email = document.getElementById("reg_email").value.trim();
+  const pass = document.getElementById("reg_pass").value;
+  const msg = document.getElementById("reg_msg");
+
+  // Requisito: Asegurar que el registro contenga "@Files!" al final
+  if (!email.endsWith("@Files!")) {
+    email += "@Files!";
+  }
+
+  const exists = users.some(u => u.email.toLowerCase() === email.toLowerCase());
+  if (exists) {
+    msg.style.color = "red";
+    msg.innerText = "✖ Error: El correo ya está registrado.";
+    return;
+  }
+
+  users.push({ id: makeId("user"), email: email, password: pass });
+  localStorage.setItem("users", JSON.stringify(users));
+
+  msg.style.color = "green";
+  msg.innerText = "✔ Registrado. Redirigiendo...";
+  setTimeout(() => { toggleForm('login'); }, 1000);
+}
+
+function loginUser(event) {
+  event.preventDefault();
+  let email = document.getElementById("login_email").value.trim();
+  const pass = document.getElementById("login_pass").value;
+  const msg = document.getElementById("login_msg");
+
+  // Requisito estricto: Añadir automáticamente "@Files!" al final si no lo tiene
+  if (!email.endsWith("@Files!")) {
+    email += "@Files!";
+  }
+
+  const account = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === pass);
+
+  if (account) {
+    msg.style.color = "green";
+    msg.innerText = "✔ Acceso Concedido.";
+    localStorage.setItem("currentUser", account.email);
+    setTimeout(() => { enterApp(account.email); }, 400);
+  } else {
+    msg.style.color = "red";
+    msg.innerText = "✖ Credenciales incorrectas";
+  }
+}
+
+function logout() {
+  localStorage.removeItem("currentUser");
+  currentUser = null;
+  document.getElementById("appInterface").style.display = "none";
+  document.getElementById("loginInterface").style.display = "flex";
+  toggleForm('login');
+}
+
+function enterApp(email) {
+  document.getElementById("userDisplay").innerText = email;
+  document.getElementById("loginInterface").style.display = "none";
+  document.getElementById("appInterface").style.display = "block";
+  showView('home');
+}
+
+function goHome() {
+  window.history.pushState({}, document.title, window.location.pathname);
+  document.getElementById("linkBox").style.display = "none";
+  currentFolderId = "root";
+  showView('home');
+}
+
+function showView(id) {
+  document.getElementById("home").className = "view";
+  document.getElementById("downloads").className = "view";
+  document.getElementById("filePage").className = "view";
+  document.getElementById(id).className = "view active";
+
+  if (id === "downloads") {
+    renderExplorer();
+  }
+}
+
+/* SISTEMA DE CARPETAS Y EXPLORADOR */
+function createFolder() {
+  var nameInput = document.getElementById("folderNameInput");
+  var name = nameInput.value.trim();
+  if(!name) { alert("Escribe un nombre para la carpeta"); return; }
+
+  folders.push({
+    id: makeId("folder"),
+    name: name,
+    parent: currentFolderId
+  });
+  
+  nameInput.value = "";
+  saveToStorage();
+  renderExplorer();
+}
+
+function navigateToFolder(folderId) {
+  currentFolderId = folderId;
+  document.getElementById("linkBox").style.display = "none";
+  renderExplorer();
+}
+
+function navigateUpFolder() {
+  if (currentFolderId === "root") return;
+  var current = folders.find(f => f.id === currentFolderId);
+  if (current) {
+    currentFolderId = current.parent;
+    renderExplorer();
+  }
+}
+
+function renderExplorer() {
+  var grid = document.getElementById("explorerGrid");
+  var title = document.getElementById("explorerTitle");
+  var backBtn = document.getElementById("backFolderBtn");
+  grid.innerHTML = "";
+
+  if(currentFolderId === "root") {
+    title.innerText = "Files & Folders (Raíz)";
+    backBtn.style.display = "none";
+  } else {
+    var currentFolder = folders.find(f => f.id === currentFolderId);
+    title.innerText = "Carpeta: " + (currentFolder ? currentFolder.name : "Subcarpeta");
+    backBtn.style.display = "inline-block";
+  }
+
+  // Filtrar carpetas del nivel actual
+  var currentFolders = folders.filter(f => f.parent === currentFolderId);
+  currentFolders.forEach(function(folder) {
+    var div = document.createElement("div");
+    div.className = "item-box";
+    div.onclick = function() { navigateToFolder(folder.id); };
+    div.innerHTML = `
+      <div class="item-icon">📁</div>
+      <div class="item-name">${folder.name}</div>
+      <div class="item-size">Carpeta de archivos</div>
+    `;
+    grid.appendChild(div);
+  });
+
+  // Filtrar archivos del nivel actual
+  var currentFiles = files.filter(f => f.folder === currentFolderId);
+  currentFiles.forEach(function(file) {
+    var div = document.createElement("div");
+    div.className = "item-box";
+    div.onclick = function() { showFilePage(file.id); };
+    div.innerHTML = `
+      <div class="item-icon">📄</div>
+      <div class="item-name">${file.name}</div>
+      <div class="item-size">${Math.round(file.size/1024)} KB</div>
+    `;
+    grid.appendChild(div);
+  });
+
+  if(currentFolders.length === 0 && currentFiles.length === 0) {
+    grid.innerHTML = "<div class='box' style='grid-column: 1 / -1;'>Esta carpeta está vacía.</div>";
+  }
+}
+
+/* SUBIDA DE ARCHIVOS */
+function uploadFile() {
+  var input = document.getElementById("fileInput");
+  var file = input.files[0];
+
+  if (!file) {
+    alert("Selecciona un archivo primero");
+    return;
+  }
+
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var idUnico = makeId("file");
+
+    files.push({
+      id: idUnico,
+      name: file.name,
+      type: file.type,
+      size: file.size,
+      data: e.target.result,
+      folder: currentFolderId 
+    });
+
+    saveToStorage();
+    renderExplorer();
+    
+    var linkCompleto = window.location.origin + window.location.pathname + "?file=" + idUnico;
+    document.getElementById("generatedLink").value = linkCompleto;
+    document.getElementById("linkBox").style.display = "block";
+    
+    alert("Archivo subido correctamente.");
+  };
+
+  reader.readAsDataURL(file);
+}
+
+/* PORTAL DE DESCARGA */
+function showFilePage(id) {
+  var f = files.find(function(item) { return item.id === id; });
+  
+  if (!f) {
+    alert("El archivo solicitado no existe.");
+    goHome();
+    return;
+  }
+  
+  showView('filePage');
+  
+  document.getElementById("portalName").innerText = f.name;
+  document.getElementById("portalSize").innerText = "Size: " + Math.round(f.size/1024) + " KB | Type: " + (f.type || "unknown");
+  document.getElementById("portalShareUrl").value = window.location.origin + window.location.pathname + "?file=" + id;
+  
+  document.getElementById("portalBtn").onclick = function(e) {
+    e.preventDefault();
+    var a = document.createElement("a");
+    a.href = f.data;
+    a.download = f.name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
+}
+
+function copyLink() {
+  var input = document.getElementById("generatedLink");
+  input.select();
+  navigator.clipboard.writeText(input.value);
+  alert("Enlace copiado al portapapeles");
+}
+
+function clearFiles() {
+  if (confirm("¿Seguro que quieres eliminar todos los archivos y carpetas del almacenamiento?")) {
+    files = [];
+    folders = [];
+    saveToStorage();
+    currentFolderId = "root";
+    renderExplorer();
+    goHome();
+  }
+}
+</script>
+
+</body>
+</html>
